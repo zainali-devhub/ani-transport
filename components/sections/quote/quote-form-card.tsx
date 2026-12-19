@@ -128,7 +128,6 @@ export function QuoteFormCard({ settings }: { settings?: CmsSiteSettings }) {
   const [submitting, setSubmitting] = React.useState(false)
   const [submitMeta, setSubmitMeta] = React.useState<{
     savedToDb: boolean
-    emailSent: boolean
   } | null>(null)
   const [submittedRef, setSubmittedRef] = React.useState<string | null>(null)
   const [copied, setCopied] = React.useState(false)
@@ -221,11 +220,9 @@ export function QuoteFormCard({ settings }: { settings?: CmsSiteSettings }) {
       if (res.ok) {
         const data = (await res.json()) as {
           savedToDb?: boolean
-          emailSent?: boolean
         }
         setSubmitMeta({
           savedToDb: Boolean(data.savedToDb),
-          emailSent: Boolean(data.emailSent),
         })
       } else {
         setSubmitMeta(null)
@@ -291,11 +288,9 @@ export function QuoteFormCard({ settings }: { settings?: CmsSiteSettings }) {
               Prepared for <strong>{form.companyName}</strong> (
               {form.contactName}) · {activeSettings.name} ({activeSettings.address.city},{" "}
               <span className="font-mono">{activeSettings.address.postcode}</span>).
-              {submitMeta?.emailSent
-                ? " Freight brief logged and forwarded to our dispatch desk."
-                : submitMeta?.savedToDb
-                  ? " Saved securely to our dispatch quotation desk."
-                  : ""}
+              {submitMeta?.savedToDb
+                ? " Saved securely to our dispatch quotation portal for review."
+                : ""}
             </AlertDescription>
           </Alert>
 

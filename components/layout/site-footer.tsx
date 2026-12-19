@@ -1,0 +1,189 @@
+"use client"
+
+import Link from "next/link"
+import { usePathname } from "next/navigation"
+import {
+  ArrowRightIcon,
+  GlobeIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  Share2Icon,
+  ShieldCheckIcon,
+} from "lucide-react"
+
+import { BrandLogo } from "@/components/layout/brand-logo"
+import { Badge } from "@/components/ui/badge"
+import { Separator } from "@/components/ui/separator"
+import type { CmsPageConfig, CmsSiteSettings } from "@/lib/cms/types"
+
+interface SiteFooterProps {
+  settings: CmsSiteSettings
+  pages: CmsPageConfig[]
+}
+
+export function SiteFooter({ settings, pages }: SiteFooterProps) {
+  const pathname = usePathname()
+
+  if (pathname.startsWith("/admin")) {
+    return null
+  }
+
+  const visiblePages = pages.filter((p) => p.visible)
+  const visibleSocials = settings.socials.filter(
+    (s) => s.visible && s.url?.trim()
+  )
+  const visibleFooterLinks = settings.footerLinks.filter(
+    (l) => l.visible && l.label?.trim()
+  )
+  const footerCtaHref = settings.branding.footerCtaHref || "/quote"
+  const hasPhone = Boolean(settings.contact.phone?.trim())
+  const hasEmail = Boolean(settings.contact.email?.trim())
+
+  return (
+    <footer className="border-t border-white/10 bg-navy-deep text-navy-deep-foreground">
+      <div className="site-container section-pad-sm">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
+          <div className="flex flex-col gap-4 lg:col-span-4">
+            <BrandLogo
+              inverted
+              name={settings.name}
+              logoLightUrl={settings.branding.logoLightUrl}
+              logoDarkUrl={settings.branding.logoDarkUrl}
+            />
+            <p className="max-w-sm text-sm leading-relaxed text-navy-deep-foreground/75">
+              {settings.branding.footerStatement || settings.description}
+            </p>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Badge
+                variant="outline"
+                className="border-white/20 bg-white/5 text-navy-deep-foreground"
+              >
+                <ShieldCheckIcon className="text-signal" />
+                Co. No. {settings.companyNumber}
+              </Badge>
+              <Badge
+                variant="outline"
+                className="border-white/20 bg-white/5 font-mono text-navy-deep-foreground"
+              >
+                SIC {settings.sicCode}
+              </Badge>
+            </div>
+            {visibleSocials.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {visibleSocials.map((soc) => (
+                  <a
+                    key={soc.id}
+                    href={soc.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-navy-deep-foreground/85 transition-colors hover:border-signal hover:text-signal"
+                  >
+                    {soc.platform === "website" ? (
+                      <GlobeIcon className="size-3.5" />
+                    ) : (
+                      <Share2Icon className="size-3.5" />
+                    )}
+                    <span className="capitalize">
+                      {soc.label || soc.platform}
+                    </span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-2">
+            <h3 className="font-mono text-xs font-semibold tracking-wider text-signal uppercase">
+              Company
+            </h3>
+            <ul className="flex flex-col gap-2.5 text-sm text-navy-deep-foreground/80">
+              {visiblePages.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={item.slug}
+                    className="transition-colors hover:text-signal"
+                  >
+                    {item.navLabel}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-3">
+            <h3 className="font-mono text-xs font-semibold tracking-wider text-signal uppercase">
+              {settings.footerLinksTitle || "Freight Services"}
+            </h3>
+            <ul className="flex flex-col gap-2.5 text-sm text-navy-deep-foreground/80">
+              {visibleFooterLinks.map((fl) => (
+                <li key={fl.id}>
+                  <Link
+                    href={fl.href}
+                    className="transition-colors hover:text-signal"
+                  >
+                    {fl.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-3">
+            <h3 className="font-mono text-xs font-semibold tracking-wider text-signal uppercase">
+              Registered Hub
+            </h3>
+            <div className="flex flex-col gap-3 text-sm text-navy-deep-foreground/80">
+              <div className="flex items-start gap-2.5">
+                <MapPinIcon className="mt-0.5 size-4 shrink-0 text-signal" />
+                <span>{settings.address.full}</span>
+              </div>
+
+              {hasPhone && (
+                <a
+                  href={`tel:${settings.contact.phone.replace(/[^+\d]/g, "")}`}
+                  className="flex items-center gap-2.5 font-mono text-xs transition-colors hover:text-signal"
+                >
+                  <PhoneIcon className="size-4 shrink-0 text-signal" />
+                  <span>{settings.contact.phone}</span>
+                </a>
+              )}
+
+              {hasEmail && (
+                <a
+                  href={`mailto:${settings.contact.email}`}
+                  className="flex items-center gap-2.5 text-xs transition-colors hover:text-signal"
+                >
+                  <MailIcon className="size-4 shrink-0 text-signal" />
+                  <span>{settings.contact.email}</span>
+                </a>
+              )}
+
+              {settings.branding.footerCtaLabel && (
+                <Link
+                  href={footerCtaHref}
+                  className="inline-flex items-center gap-2 pt-1 text-xs font-semibold text-signal transition-opacity hover:opacity-85"
+                >
+                  <span>{settings.branding.footerCtaLabel}</span>
+                  <ArrowRightIcon className="size-3.5" />
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <Separator className="my-8 bg-white/12" />
+
+        <div className="flex flex-col items-start justify-between gap-3 text-xs text-navy-deep-foreground/60 sm:flex-row sm:items-center">
+          <p>
+            © {new Date().getFullYear()} {settings.name}.{" "}
+            {settings.branding.copyrightNote || "Registered in England & Wales."}
+          </p>
+          <p className="font-mono">
+            SIC {settings.sicCode} — {settings.sicDescription}
+          </p>
+        </div>
+      </div>
+    </footer>
+  )
+}
